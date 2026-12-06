@@ -2,99 +2,83 @@
 
 **One Trusted Identity. Multiple Legitimate Accounts. Safer Digital India.**
 
-Team **SHELD NETWORK** (Sakhamuri Meghanath, Team Leader; Tumati Krishanth) - Registration ID HSC|AP|00132 -
-Amrita Vishwa Vidyapeetham, Amaravati Campus - Viksit Bharat Young Leaders Dialogue 2027, Hack for Social Cause
-(theme: Digital Safety & Cyber Fraud Awareness).
+Built by **SHELD NETWORK**, Amrita Vishwa Vidyapeetham, Amaravati Campus, for Hack for Social Cause (HSC|AP|00132). This demonstration uses fictional data. The identity and report-review workflows are simulated. Image Analysis shows file-level clues, with deepfake classification reserved for future evaluation.
 
-> **Demonstration prototype.** Not a certified security product. No government identity verification takes place,
-> there is no deepfake detection model, and no accuracy figures are claimed for the web app.
+## Run the website
 
-## What is in this repository
+Run the commands from the project root. Use **Python 3.12** and **Node.js 22.12+** with npm.
 
-| Part | Where | Status |
-|---|---|---|
-| Web app (frontend + REST API + SQLite) | `frontend/`, `backend/` | Runs and tested (see Testing) |
-| Google Colab notebook (ML + hybrid checker) | `notebook/digital_kavach_colab.ipynb` | Ran offline on the built-in demo set; real-data run needs internet (see Limitations) |
-| Tests | `tests/` (60 tests) | Executed, all pass |
-| Docs | `docs/` | API docs, deviations, 3-minute demo guide, deployment, slide-update notes |
-| Screenshots | `screenshots/` | Real captures of the running app (desktop + mobile) |
+### Windows PowerShell
 
-## Features and honest labels
-
-Every page carries one of: **Working feature**, **Rule-based demo**, **Simulated workflow**, **Future development**.
-
-| Page | Label | What really happens |
-|---|---|---|
-| Dashboard | Working | Live scam-check box; statistics are real counts from the local database (no invented numbers) |
-| Digital identity | Simulated | Scripted verification. Shows "Simulation only - no government identity verification has taken place." Never asks for Aadhaar, biometrics, documents or OTPs |
-| Linked accounts | Working + Simulated | Add / view / pause / remove demo accounts; per-platform pseudonyms via real HMAC-SHA256; many accounts per identity are allowed |
-| Fake profile checker | Rule-based | Transparent rules on typed text only; each finding shows points and a reason; Low / Medium / High / Inconclusive; never opens links |
-| Image analysis | Working | JPG/PNG, 5 MB cap, type checked by file content, in-memory only. Metadata tags, Error Level Analysis heat map, OpenCV face-region detection (fails safely), SHA-256. **Not a deepfake detector; no scores or "percent fake"** |
-| Scam message detector | Rule-based (ML optional) | Rules for OTP/PIN requests (ignores "never share your OTP" warnings), urgency, payments, links (defanged, never opened), prizes, confidential info, impersonation, digital arrest, remote-access apps, easy-money jobs. **Rules decide High; an ML model, if loaded, can raise Low to Medium only** |
-| Report impersonation | Working (status steps simulated) | Server-side validation, reference ID (`DKA-YYYYMMDD-XXXXXXXXXX`), SQLite, status timeline. **Never sent to any platform or authority.** A "Simulate next review step" button demonstrates the timeline; it is labelled demo-only |
-| Safety recommendations | Working | Advice plus helpline **1930** and https://cybercrime.gov.in/ |
-| How the demo works | Working | Architecture diagram, what is real vs simulated |
-| Future development | Future | Plans only |
-
-## Honest deviations from the preferred stack
-
-The build sandbox had no internet, so React/Vite/Tailwind/FastAPI/Lucide could not be installed. A tested alternative was used:
-plain JavaScript (ES modules) + CSS, inline SVG icons, and a Python standard-library HTTP server with the same REST design,
-SQLite, Pillow, NumPy and OpenCV. Details and a migration path are in [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
-
-## Folder structure
-
-```
-digital-kavach-ai/
-  backend/app/        server.py, config.py, database.py, security.py, services/ (rules, image, identity, reports, hybrid, content)
-  backend/models/     optional scam_model.joblib exported from the notebook (not committed)
-  frontend/           index.html, css/styles.css, js/ (api, ui, icons, app, pages/)
-  notebook/           digital_kavach_colab.ipynb
-  tests/              unit + API + security tests (unittest)
-  docs/               API_DOCUMENTATION.md, DEVIATIONS.md, DEMO_GUIDE.md, DEPLOYMENT.md, SLIDE_UPDATES.md
-  scripts/            capture_screenshots.py
-  screenshots/        real screenshots
-  requirements.txt  package.json  .env.example  .gitignore  README.md
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm.cmd ci
+npm.cmd run build
+.\.venv\Scripts\python.exe -m backend.app
 ```
 
-## Run it
-
-Requires Python 3.10+.
+### Linux and macOS
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                                   # then set DKA_SECRET_KEY to a long random value
-cd backend && python3 -m app                           # serves API and frontend on http://127.0.0.1:8000
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm ci
+npm run build
+.venv/bin/python -m backend.app
 ```
 
-Open http://127.0.0.1:8000. The database file is created automatically (`backend/data/`). `npm start` is a shortcut for the
-same command; there is no Node build step and no npm dependency.
+Open **http://127.0.0.1:8000**. FastAPI serves the built React app and API together. The server creates the SQLite database and schema on first launch. To edit the React app with hot reload, keep FastAPI running and launch `npm run dev` (Windows `npm.cmd run dev`) in another terminal. Open **http://127.0.0.1:5173**. Vite proxies API calls to FastAPI.
 
-### Optional: enable the ML score
-Run the notebook on the real UCI SMS data in Colab, run Step 6b, download `scam_model.joblib`, and put it in
-`backend/models/`. The page then shows the ML prediction beside the rule findings. Only load model files you created
-(pickle files can run code).
+## Pages and workflows
+
+| Route | Feature | Status |
+| --- | --- | --- |
+| `/` | Dashboard and quick scam check with real SQLite usage counts | Working |
+| `/identity` | Consent and fictional nickname create a random demo identity | Simulated verification |
+| `/accounts` | Link, view, pause, resume and remove legitimate demo accounts | Working HMAC-SHA256 tokens with simulated platform links |
+| `/profile` | Check profile details with transparent findings and risk points | Rule-based |
+| `/image` | Analyse JPEG/PNG metadata, JPEG recompression (ELA), OpenCV face regions and SHA-256 | Working file forensics |
+| `/scam` | Explain risk scores, matched rules, defanged links and safer next steps | Rules-led, with optional advisory ML |
+| `/report` | Validate a fictional report, save it and track it by reference | Working local storage and simulated review |
+| `/safety` | Read safety recommendations and reach official reporting resources | Working |
+| `/how` | Understand the demo, privacy model and feature labels | Working |
+| `/future` | Planned multilingual, provenance, verification and platform integrations | Future |
+
+Try the fictional bank KYC sample for a High risk result. The genuine-style OTP warning demonstrates negative phrasing. The image tool includes a synthetic JPEG with metadata clues and an ELA map.
+
+## Stack and privacy
+
+- **Frontend** — React, Vite, Tailwind CSS, React Router and Lucide.
+- **Backend** — FastAPI and Pydantic wrap the existing scam, profile, image, identity and report services. The machine-readable contract is at `/api/openapi.json`. See the [API reference](docs/API_DOCUMENTATION.md).
+- **Storage** — SQLite creates `demo_identities`, `linked_accounts`, `impersonation_reports`, `report_status_history` and `usage_counters`. The default database is `backend/data/kavach_demo.sqlite3`. The same database can be reused across restarts.
+- Scam messages, profile-check inputs and images are processed in memory. Browser storage keeps only the current demo ID and recent report references. Profile and scam URLs are inspected as text. Report lookup returns status information and a timeline. Reports remain local.
+- Same-origin API calls, allow-listed cross-origin access, streamed size limits, content checks, parameterised SQL, restrictive security headers, IP-based throttling and masked operational logs support the demo. Demo IDs and report references act as access tokens. Use fictional data in a private demo.
+
+### Optional ML
+
+The site runs with rules alone by default. Export a trusted local `scam_model.joblib` from [the Colab notebook](notebooks/digital_kavach_colab.ipynb) and put it in `backend/models/` or set `DKA_MODEL_PATH`. Install the optional requirements and restart FastAPI. Only load a model file you created or trust. The model can lift Low or Inconclusive to Medium at a score of at least 0.80. High risk requires rule findings. This release was exercised with rules and with test doubles for the optional ML decision logic. Real-world fraud detection accuracy remains unevaluated.
 
 ## Testing
 
+Run the built app tests after `npm run build`.
+
 ```bash
-python3 -m unittest discover -s tests -t .      # 60 tests: rules, hybrid logic, image checks, DB, API, security
-python3 scripts/capture_screenshots.py          # re-capture screenshots (needs playwright + chromium, server running)
+python -m unittest discover -s tests -t .
 ```
 
-## Security notes
-Server-side validation on every endpoint; parameterised SQL only; CSP without `unsafe-inline`, `X-Frame-Options`,
-`nosniff`, `no-referrer`; per-IP rate limiting (429 + `Retry-After`); path-traversal-safe static serving; request size limits;
-logs record method, route and status only (never messages, profiles, reports or images); secrets only via environment.
-The demo has **no user authentication** (identity ids are random capability tokens). Do not expose it publicly with real data.
+**64 of 64 tests passed.** Coverage includes the rules, hybrid decision logic, image checks, FastAPI contracts, validation and headers, report concurrency, and SQLite persistence across restarts.
 
-## Limitations
-- No real identity verification; no live platform access; no deepfake model; rules cover mainly English and some Hinglish.
-- Rules produce false alarms and misses; results are preliminary.
-- The 0.95 F1 / 0.65 F1 figures on the slides come from the notebook run on real data. They could **not** be re-verified in the offline build sandbox (no internet to download the UCI dataset). Re-run the notebook in Colab before quoting them.
-- Not tested: internet dataset download, ipywidgets UI (both need Colab/internet), real-device mobile browsers (tested with headless Chromium at 390 px).
-- Reports and accounts live in a local SQLite file; pseudonyms change after a restart unless `DKA_SECRET_KEY` is set (only for accounts linked after the restart).
+For browser testing, install `requirements-optional.txt`, run `python -m playwright install chromium`, then start the site with a disposable database and run:
 
-## Deployment and GitHub
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). GitHub Pages cannot host the Python server.
+```bash
+python scripts/capture_screenshots.py --output /tmp/dka-screenshots
+```
+
+Use another output directory on Windows. The browser run passed all ten routes, dashboard counters, scam and profile results, JPEG analysis and PNG upload, identity and account workflows, report creation and status lookup, safety navigation, and responsive drawer checks at 768, 390 and 320 px. See [test details](docs/TESTING.md).
+
+[Desktop dashboard](screenshots/current/desktop-dashboard.webp) · [Mobile dashboard](screenshots/current/mobile-dashboard.webp) · [Scam result](screenshots/current/scam-result.webp) · [Image analysis](screenshots/current/image-result.webp) · [Linked accounts](screenshots/current/linked-accounts.webp) · [Report form](screenshots/current/report-form.webp) · [Report status](screenshots/current/report-status.webp)
+
+## Configuration and deployment
+
+See [deployment instructions](docs/DEPLOYMENT.md) and [.env.example](.env.example) for a stable HMAC key, persistent storage, and production-build serving on a private demo host.

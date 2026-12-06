@@ -6,3 +6,6 @@ backend/data/
 backend/models/*.joblib
 node_modules/
 .venv/
+frontend/dist/
+*.sqlite3-shm
+*.sqlite3-wal

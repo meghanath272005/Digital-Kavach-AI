@@ -61,9 +61,10 @@ The site runs with rules alone by default. Export a trusted local `scam_model.jo
 
 ## Testing
 
-Run the built app tests after `npm run build`.
+Build the frontend with `npm run build`, then install the test dependencies in the Python environment. The hybrid tests train a tiny fixture model with scikit-learn and joblib.
 
 ```bash
+python -m pip install -r requirements-optional.txt
 python -m unittest discover -s tests -t .
 ```
 

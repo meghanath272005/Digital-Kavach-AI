@@ -1,0 +1,4 @@
+# Optional local ML model and browser tests.
+scikit-learn==1.9.1
+joblib==1.6.0
+playwright==1.65.3
